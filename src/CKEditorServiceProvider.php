@@ -25,26 +25,17 @@ class CKEditorServiceProvider extends ServiceProvider
 
         $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'lavero-admin-ckeditor');
 
-        if ($this->app->runningInConsole() && $assets = $extension->assets()) {
-            $this->publishes(
-                [$assets => public_path('vendor/lavero-admin-ckeditor')],
-                'lavero-admin-ckeditor'
-            );
-        }
-
         Admin::booting(function () {
-            $version = (int) CKEditor::config('version', 5);
-            $defaultJs = $version === 4
-                ? 'vendor/lavero-admin-ckeditor/ckeditor.js'
-                : 'https://cdn.ckeditor.com/ckeditor5/41.4.2/super-build/ckeditor.js';
-            $jsPath = CKEditor::config('js_path') ?: $defaultJs;
+            $cdnBase = 'https://cdn.ckeditor.com/ckeditor5/41.4.2/super-build';
+            $customJs = CKEditor::config('js_path');
+            $jsPath = $customJs ?: "{$cdnBase}/ckeditor.js";
             Admin::js($jsPath, false); // prevent minifying
 
-            if ($version !== 4 && !CKEditor::config('js_path')) {
+            if (!$customJs) {
                 $locale = strtolower(str_replace('_', '-', app()->getLocale()));
                 $langCode = explode('-', $locale)[0];
                 if ($langCode && $langCode !== 'en') {
-                    Admin::js("https://cdn.ckeditor.com/ckeditor5/41.4.2/super-build/translations/{$langCode}.js", false);
+                    Admin::js("{$cdnBase}/translations/{$langCode}.js", false);
                 }
             }
 

@@ -1,6 +1,6 @@
-# CKEditor for LaveroAdmin
+# CKEditor 5 for LaveroAdmin
 
-Integrates CKEditor 4 into LaveroAdmin form fields.
+Integrates CKEditor 5 (Super Build) into LaveroAdmin form fields with Media Manager modal integration and fullscreen mode.
 
 Repository: [https://github.com/LaveroAdmin/ckeditor](https://github.com/LaveroAdmin/ckeditor)
 
@@ -8,13 +8,13 @@ Repository: [https://github.com/LaveroAdmin/ckeditor](https://github.com/LaveroA
 
 ```bash
 composer require laveroadmin/ckeditor
-
-php artisan vendor:publish --tag=lavero-admin-ckeditor
 ```
+
+CKEditor 5 assets and translations are loaded automatically from CDN (`https://cdn.ckeditor.com/ckeditor5/41.4.2/super-build/`) or from your custom `js_path`.
 
 ## Configuration
 
-In `config/admin.php`, add configuration under the `extensions` section. You can specify any CKEditor options either directly or inside a `config` array:
+In `config/admin.php`, add configuration under the `extensions` section. You can specify any CKEditor 5 options either directly or inside a `config` array:
 
 ```php
 'extensions' => [
@@ -22,39 +22,31 @@ In `config/admin.php`, add configuration under the `extensions` section. You can
         // Enable or disable extension
         'enable' => true,
 
-        // Optional custom JS path
-        // 'js_path' => 'vendor/laveroadmin/ckeditor/ckeditor.js',
+        // Optional custom JS path (overrides CDN)
+        // 'js_path' => 'vendor/ckeditor5/ckeditor.js',
 
-        // Optional extra scripts and styles for plugins
+        // Optional extra scripts and styles
         // 'js' => ['path/to/custom-plugin.js'],
         // 'css' => ['path/to/custom.css'],
 
-        // Toggle media browser integration (default true)
+        // Toggle Media Manager button (default true)
         // 'media_browse' => true,
 
-        // CKEditor options can be set directly at top level:
-        'skin' => 'moono-lisa',
-        'height' => 400,
+        // CKEditor 5 options can be set directly at top level:
         'language' => 'ru',
 
         // Or grouped under 'config' => [...]:
         'config' => [
-            'height' => 400,
             'toolbar' => [
-                ['name' => 'document', 'items' => ['Source', '-', 'Preview']],
-                ['name' => 'clipboard', 'items' => ['Cut', 'Copy', 'Paste', 'PasteText', 'PasteFromWord', '-', 'Undo', 'Redo']],
-                ['name' => 'basicstyles', 'items' => ['Bold', 'Italic', 'Underline', 'Strike', '-', 'RemoveFormat']],
-                ['name' => 'paragraph', 'items' => ['NumberedList', 'BulletedList', '-', 'Outdent', 'Indent', '-', 'Blockquote', 'JustifyLeft', 'JustifyCenter', 'JustifyRight', 'JustifyBlock']],
-                ['name' => 'links', 'items' => ['Link', 'Unlink']],
-                ['name' => 'insert', 'items' => ['Image', 'Table', 'HorizontalRule', 'SpecialChar']],
-                '/',
-                ['name' => 'styles', 'items' => ['Styles', 'Format', 'Font', 'FontSize']],
-                ['name' => 'colors', 'items' => ['TextColor', 'BGColor']],
-                ['name' => 'tools', 'items' => ['Maximize']],
+                'items' => [
+                    'undo', 'redo', '|',
+                    'heading', '|',
+                    'bold', 'italic', 'underline', 'strikethrough', 'removeFormat', '|',
+                    'bulletedList', 'numberedList', '|',
+                    'link', 'insertTable', 'blockQuote', 'codeBlock', 'sourceEditing',
+                ],
+                'shouldNotGroupWhenFull' => true,
             ],
-            'filebrowserUploadUrl' => '/admin/upload',
-            'removeButtons' => '',
-            'extraPlugins' => '',
         ],
     ]
 ]
@@ -69,16 +61,16 @@ $form->ckeditor('content');
 
 // Fluent configuration methods
 $form->ckeditor('content')
-    ->height(500)
     ->language('ru')
-    ->skin('moono-lisa')
-    ->toolbar('full');
+    ->toolbar([
+        'items' => ['undo', 'redo', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList'],
+    ]);
 
-// Pass custom options or array of config
-$form->ckeditor('content')->config(['height' => 600, 'extraPlugins' => 'codesnippet']);
-$form->ckeditor('content')->options(['height' => 600]);
+// Pass custom CKEditor 5 options
+$form->ckeditor('content')->config(['placeholder' => 'Start writing...']);
+$form->ckeditor('content')->options(['language' => 'en']);
 
-// Disable media-manager image picker if needed
+// Disable Media Manager button if needed
 $form->ckeditor('content')->disableMediaBrowse();
 ```
 

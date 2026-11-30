@@ -1,15 +1,6 @@
 @include("admin::form._header")
 
         <style>
-            .cke_editor_column, .cke_editor_body{
-                border-radius:0.25rem;
-                overflow:hidden;
-                border-color:#ced4da;
-            }
-            .cke_focus{
-                border-color:#9dcbff;
-                box-shadow:0 0 0 .25rem rgba(58,150,255,.25);
-            }
             .lavero-ckeditor-wrap {
                 position: relative;
             }
@@ -86,9 +77,11 @@
         </style>
         <div id="{{ $id }}_wrap" class="lavero-ckeditor-wrap">
             <div class="lavero-ckeditor-actions">
-                <button type="button" id="{{ $id }}_media_btn" class="btn btn-xs btn-outline-secondary" title="{{ trans('lavero-admin-ckeditor::ckeditor.media') }}">
-                    <i class="icon-image me-1"></i> {{ trans('lavero-admin-ckeditor::ckeditor.media') }}
-                </button>
+                @if($mediaBrowse ?? true)
+                    <button type="button" id="{{ $id }}_media_btn" class="btn btn-xs btn-outline-secondary" title="{{ trans('lavero-admin-ckeditor::ckeditor.media') }}">
+                        <i class="icon-image me-1"></i> {{ trans('lavero-admin-ckeditor::ckeditor.media') }}
+                    </button>
+                @endif
                 <button type="button" id="{{ $id }}_fullscreen_btn" class="btn btn-xs btn-outline-secondary" title="{{ trans('lavero-admin-ckeditor::ckeditor.fullscreen') }}" data-label-enter="{{ trans('lavero-admin-ckeditor::ckeditor.fullscreen') }}" data-label-exit="{{ trans('lavero-admin-ckeditor::ckeditor.exit_fullscreen') }}">
                     <i class="icon-expand me-1"></i> <span>{{ trans('lavero-admin-ckeditor::ckeditor.fullscreen') }}</span>
                 </button>

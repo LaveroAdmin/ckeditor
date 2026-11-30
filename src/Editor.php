@@ -96,40 +96,7 @@ class Editor extends Textarea
     }
 
     /**
-     * Set editor skin.
-     *
-     * @param string $skin
-     *
-     * @return $this
-     */
-    public function skin($skin)
-    {
-        return $this->config('skin', $skin);
-    }
-
-    /**
-     * Setup default image browse URLs if not explicitly specified.
-     *
-     * @param array $globalConfig
-     *
-     * @return void
-     */
-    public function setupImageBrowse(array $globalConfig = [])
-    {
-        $mediaUrl = admin_url('media');
-        $selectFn = 'window.opener.' . $this->id . '_selectFile';
-
-        if (!isset($this->options['filebrowserBrowseUrl']) && !isset($globalConfig['filebrowserBrowseUrl'])) {
-            $this->options['filebrowserBrowseUrl'] = $mediaUrl . '?select=true&close=true&fn=' . $selectFn;
-        }
-
-        if (!isset($this->options['filebrowserImageBrowseUrl']) && !isset($globalConfig['filebrowserImageBrowseUrl'])) {
-            $this->options['filebrowserImageBrowseUrl'] = $mediaUrl . '?select=true&close=true&fn=' . $selectFn;
-        }
-    }
-
-    /**
-     * Render the CKEditor field.
+     * Render the CKEditor 5 field.
      *
      * @return \Illuminate\Contracts\View\Factory|\Illuminate\View\View|string
      */
@@ -143,7 +110,7 @@ class Editor extends Textarea
             : [];
 
         // 2. Extract top-level options, excluding extension-specific infrastructure keys
-        $reservedKeys = ['enable', 'config', 'js_path', 'js', 'css', 'media_browse'];
+        $reservedKeys = ['enable', 'config', 'js_path', 'js', 'css', 'media_browse', 'version'];
         $topLevelConfig = Arr::except($extConfig, $reservedKeys);
 
         // 3. Global config merges top-level and nested 'config'
@@ -155,59 +122,15 @@ class Editor extends Textarea
             $mediaBrowseEnabled = (bool) ($extConfig['media_browse'] ?? true);
         }
 
-        if ($mediaBrowseEnabled) {
-            $this->setupImageBrowse($globalConfig);
-        }
+        $this->addVariables(['mediaBrowse' => $mediaBrowseEnabled]);
 
         // 5. Final config merges global config with field-level options (field options take precedence)
         $mergedConfig = array_merge($globalConfig, $this->options);
         $configJson = json_encode($mergedConfig, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-        $version = (int) CKEditor::config('version', 5);
         $mediaUrl = admin_url('media') . '?select=true&close=true&fn=window.parent.' . $this->id . '_selectFile';
         $langCode = explode('-', strtolower(str_replace('_', '-', app()->getLocale())))[0] ?: 'en';
 
-        if ($version === 4) {
-            $this->script = <<<JS
-function {$this->id}_selectFile(url, file_name) {
-    if (typeof CKEDITOR === 'undefined') return;
-    var dialog = CKEDITOR.dialog.getCurrent();
-    if (!dialog) return;
-    var dialogName = dialog.getName();
-
-    if (dialogName === 'link') {
-        var urlElem = dialog.getContentElement('info', 'url');
-        if (urlElem) urlElem.setValue(url);
-        var linkDisplayText = dialog.getContentElement('info', 'linkDisplayText');
-        if (linkDisplayText && linkDisplayText.getValue() === "") {
-            linkDisplayText.setValue(file_name);
-        }
-    } else {
-        dialog.selectPage('info');
-        var txtUrl = dialog.getContentElement('info', 'txtUrl');
-        if (txtUrl) txtUrl.setValue(url);
-        var txtAlt = dialog.getContentElement('info', 'txtAlt');
-        if (txtAlt) txtAlt.setValue(file_name);
-    }
-}
-window.{$this->id}_selectFile = {$this->id}_selectFile;
-
-CKEDITOR.replace('{$this->id}', {$configJson});
-
-if (typeof window.CKupdate === 'undefined') {
-    window.CKupdate = function() {
-        for (var instance in CKEDITOR.instances) {
-            if (CKEDITOR.instances.hasOwnProperty(instance)) {
-                CKEDITOR.instances[instance].updateElement();
-            }
-        }
-    };
-    if (window.admin && window.admin.form) {
-        admin.form.addSaveCallback(window.CKupdate);
-    }
-}
-JS;
-        } else {
-            $this->script = <<<JS
+        $this->script = <<<JS
 (function() {
     window.laveroCk5Instances = window.laveroCk5Instances || {};
     var el = document.getElementById('{$this->id}');
@@ -218,8 +141,6 @@ JS;
     if (!el || !EditorClass) return;
 
     var cfg = {$configJson};
-    delete cfg.filebrowserBrowseUrl;
-    delete cfg.filebrowserImageBrowseUrl;
 
     if (window.CKEDITOR && window.CKEDITOR.ClassicEditor && EditorClass === window.CKEDITOR.ClassicEditor) {
         if (!cfg.language) {
@@ -360,7 +281,6 @@ JS;
     }
 })();
 JS;
-        }
 
         return parent::render();
     }
