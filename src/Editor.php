@@ -220,12 +220,30 @@ class Editor extends Textarea
         cfg.htmlSupport = { allow: [{ name: /.*/, attributes: true, classes: true, styles: true }] };
     }
 
+    function escapeRawPhpInHtml(html) {
+        if (typeof html !== 'string' || html.indexOf('<?') === -1) return html;
+        html = html.replace(/(<pre\b[^>]*>\s*<code\b[^>]*>)([\s\S]*?)(<\/code>\s*<\/pre>)/gi, function(_, open, code, close) {
+            return open + code.replace(/<\?(?=php\b|=|xml\b|\s)/gi, '&lt;?') + close;
+        });
+        return html.replace(/<\?(?=php\b|=)/gi, '&lt;?');
+    }
+
     function sanitizeMalformedNodes(html) {
         if (typeof html !== 'string') return html;
-        return html
+        return escapeRawPhpInHtml(html)
             .replace(/<\?[\s\S]*?\?>/g, '')
             .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
             .replace(/<!DOCTYPE[^>]*>/gi, '');
+    }
+
+    var prevInstance = window.laveroCk5Instances['{$this->id}'];
+    if (prevInstance && prevInstance.sourceElement !== el) {
+        try { prevInstance.destroy().catch(function() {}); } catch (e) {}
+        delete window.laveroCk5Instances['{$this->id}'];
+    }
+
+    if (el.value) {
+        el.value = escapeRawPhpInHtml(el.value);
     }
 
     function initEditor(retried) {
@@ -331,7 +349,7 @@ class Editor extends Textarea
             admin.form.addSaveCallback(function() {
                 Object.keys(window.laveroCk5Instances || {}).forEach(function(id) {
                     var target = document.getElementById(id);
-                    if (target && window.laveroCk5Instances[id]) {
+                    if (target && document.body.contains(target) && window.laveroCk5Instances[id]) {
                         target.value = window.laveroCk5Instances[id].getData();
                     }
                 });
