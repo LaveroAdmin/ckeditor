@@ -1,6 +1,6 @@
 # CKEditor 5 for LaveroAdmin
 
-Integrates CKEditor 5 (Super Build) into LaveroAdmin form fields with Media Manager modal integration and fullscreen mode.
+Integrates local **CKEditor 5** (`v49.1.0`) into LaveroAdmin form fields with Media Manager modal integration, fullscreen mode, and automatic locale translations — without external CDN dependencies.
 
 Repository: [https://github.com/LaveroAdmin/ckeditor](https://github.com/LaveroAdmin/ckeditor)
 
@@ -8,9 +8,11 @@ Repository: [https://github.com/LaveroAdmin/ckeditor](https://github.com/LaveroA
 
 ```bash
 composer require laveroadmin/ckeditor
+
+php artisan vendor:publish --tag=lavero-admin-ckeditor --force
 ```
 
-CKEditor 5 assets and translations are loaded automatically from CDN (`https://cdn.ckeditor.com/ckeditor5/41.4.2/super-build/`) or from your custom `js_path`.
+All CKEditor 5 assets (`ckeditor5.umd.js`, `ckeditor5.css`, and `translations/*.umd.js`) are bundled locally in the package. Publishing them to `public/vendor/lavero-admin-ckeditor` lets the web server serve them directly as static files; if not published yet, they are automatically served from the package fallback route.
 
 ## Configuration
 
@@ -22,8 +24,9 @@ In `config/admin.php`, add configuration under the `extensions` section. You can
         // Enable or disable extension
         'enable' => true,
 
-        // Optional custom JS path (overrides CDN)
-        // 'js_path' => 'vendor/ckeditor5/ckeditor.js',
+        // Optional custom local JS/CSS paths
+        // 'js_path' => 'vendor/ckeditor5/ckeditor5.umd.js',
+        // 'css_path' => 'vendor/ckeditor5/ckeditor5.css',
 
         // Optional extra scripts and styles
         // 'js' => ['path/to/custom-plugin.js'],
@@ -61,6 +64,7 @@ $form->ckeditor('content');
 
 // Fluent configuration methods
 $form->ckeditor('content')
+    ->height(500)
     ->language('ru')
     ->toolbar([
         'items' => ['undo', 'redo', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList'],
@@ -68,7 +72,7 @@ $form->ckeditor('content')
 
 // Pass custom CKEditor 5 options
 $form->ckeditor('content')->config(['placeholder' => 'Start writing...']);
-$form->ckeditor('content')->options(['language' => 'en']);
+$form->ckeditor('content')->options(['height' => 400, 'language' => 'en']);
 
 // Disable Media Manager button if needed
 $form->ckeditor('content')->disableMediaBrowse();
@@ -76,7 +80,7 @@ $form->ckeditor('content')->disableMediaBrowse();
 
 ## License
 
-Licensed under [The MIT License (MIT)](LICENSE).
+Licensed under [The MIT License (MIT)](LICENSE). CKEditor 5 is bundled under GPL-2.0-or-later (`licenseKey: 'GPL'`).
 
 ## Thanks
 

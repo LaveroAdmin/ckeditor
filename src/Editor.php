@@ -110,7 +110,7 @@ class Editor extends Textarea
             : [];
 
         // 2. Extract top-level options, excluding extension-specific infrastructure keys
-        $reservedKeys = ['enable', 'config', 'js_path', 'js', 'css', 'media_browse', 'version'];
+        $reservedKeys = ['enable', 'config', 'js_path', 'css_path', 'js', 'css', 'media_browse', 'version'];
         $topLevelConfig = Arr::except($extConfig, $reservedKeys);
 
         // 3. Global config merges top-level and nested 'config'
@@ -128,7 +128,8 @@ class Editor extends Textarea
         $mergedConfig = array_merge($globalConfig, $this->options);
         $configJson = json_encode($mergedConfig, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         $mediaUrl = admin_url('media') . '?select=true&close=true&fn=window.parent.' . $this->id . '_selectFile';
-        $langCode = explode('-', strtolower(str_replace('_', '-', app()->getLocale())))[0] ?: 'en';
+        $locale = strtolower(str_replace('_', '-', app()->getLocale()));
+        $langCode = explode('-', $locale)[0] ?: 'en';
 
         $this->script = <<<JS
 (function() {
@@ -137,66 +138,124 @@ class Editor extends Textarea
     var wrapEl = document.getElementById('{$this->id}_wrap');
     var mediaBtn = document.getElementById('{$this->id}_media_btn');
     var fsBtn = document.getElementById('{$this->id}_fullscreen_btn');
-    var EditorClass = (window.CKEDITOR && window.CKEDITOR.ClassicEditor) ? window.CKEDITOR.ClassicEditor : window.ClassicEditor;
+    var ck = window.CKEDITOR || {};
+    var EditorClass = ck.ClassicEditor || window.ClassicEditor;
     if (!el || !EditorClass) return;
 
     var cfg = {$configJson};
+    var editorHeight = cfg.height;
+    delete cfg.height;
 
-    if (window.CKEDITOR && window.CKEDITOR.ClassicEditor && EditorClass === window.CKEDITOR.ClassicEditor) {
-        if (!cfg.language) {
-            cfg.language = '{$langCode}';
-        }
-        if (!cfg.ui) {
-            cfg.ui = { viewportOffset: { top: 58 } };
-        }
-        if (!cfg.toolbar) {
-            cfg.toolbar = {
-                items: [
-                    'undo', 'redo', '|',
-                    'findAndReplace', '|',
-                    'heading', '|',
-                    'bold', 'italic', 'underline', 'strikethrough', 'code', 'removeFormat', '|',
-                    'fontSize', 'fontFamily', 'fontColor', 'fontBackgroundColor', 'subscript', 'superscript', '|',
-                    'alignment', '|',
-                    'bulletedList', 'numberedList', 'outdent', 'indent', '|',
-                    'link', 'mediaEmbed', 'insertTable', 'blockQuote', 'codeBlock', 'horizontalLine', 'specialCharacters', '|',
-                    'htmlEmbed', 'sourceEditing'
-                ],
-                shouldNotGroupWhenFull: true
-            };
-        }
-        if (!cfg.removePlugins) {
-            cfg.removePlugins = [
-                'AIAssistant', 'CKBox', 'CKFinder', 'EasyImage',
-                'RealTimeCollaborativeComments', 'RealTimeCollaborativeTrackChanges',
-                'RealTimeCollaborativeRevisionHistory', 'PresenceList', 'Comments',
-                'TrackChanges', 'TrackChangesData', 'RevisionHistory', 'Pagination',
-                'WProofreader', 'MathType', 'SlashCommand', 'Template',
-                'DocumentOutline', 'FormatPainter', 'TableOfContents',
-                'PasteFromOfficeEnhanced', 'CaseChange', 'MultiLevelList',
-                'ExportPdf', 'ExportWord', 'ImportWord'
-            ];
-        }
-        if (!cfg.image) {
-            cfg.image = {
-                insert: {
-                    integrations: ['url']
-                }
-            };
-        }
-        if (!cfg.htmlSupport) {
-            cfg.htmlSupport = { allow: [{ name: /.*/, attributes: true, classes: true, styles: true }] };
-        }
+    if (!cfg.licenseKey) {
+        cfg.licenseKey = 'GPL';
     }
 
-    EditorClass.create(el, cfg).then(function(editor) {
-        window.laveroCk5Instances['{$this->id}'] = editor;
-        editor.model.document.on('change:data', function() {
-            el.value = editor.getData();
+    if (Array.isArray(cfg.plugins)) {
+        cfg.plugins = cfg.plugins.map(function(p) {
+            return (typeof p === 'string' && ck[p]) ? ck[p] : p;
+        }).filter(Boolean);
+    } else if (!cfg.plugins && (!EditorClass.builtinPlugins || !EditorClass.builtinPlugins.length) && window.CKEDITOR) {
+        var defaultPluginNames = [
+            'Essentials', 'Paragraph', 'FindAndReplace', 'Heading',
+            'Bold', 'Italic', 'Underline', 'Strikethrough', 'Code', 'RemoveFormat',
+            'FontSize', 'FontFamily', 'FontColor', 'FontBackgroundColor', 'Subscript', 'Superscript',
+            'Alignment', 'List', 'Indent', 'IndentBlock',
+            'Link', 'AutoLink', 'MediaEmbed',
+            'Table', 'TableToolbar',
+            'BlockQuote', 'CodeBlock', 'HorizontalLine',
+            'SpecialCharacters', 'SpecialCharactersEssentials',
+            'HtmlEmbed', 'SourceEditing', 'GeneralHtmlSupport',
+            'Image', 'ImageBlock', 'ImageInline', 'ImageCaption', 'ImageResize', 'ImageStyle', 'ImageToolbar', 'ImageInsertViaUrl', 'AutoImage',
+            'PasteFromOffice'
+        ];
+        cfg.plugins = defaultPluginNames.map(function(name) {
+            return ck[name];
+        }).filter(Boolean);
+    }
+
+    if (!cfg.language) {
+        var translations = window.CKEDITOR_TRANSLATIONS || {};
+        cfg.language = translations['{$locale}'] ? '{$locale}' : '{$langCode}';
+    }
+    if (!cfg.ui) {
+        cfg.ui = { viewportOffset: { top: 58 } };
+    }
+    if (!cfg.toolbar) {
+        cfg.toolbar = {
+            items: [
+                'undo', 'redo', '|',
+                'findAndReplace', '|',
+                'heading', '|',
+                'bold', 'italic', 'underline', 'strikethrough', 'code', 'removeFormat', '|',
+                'fontSize', 'fontFamily', 'fontColor', 'fontBackgroundColor', 'subscript', 'superscript', '|',
+                'alignment', '|',
+                'bulletedList', 'numberedList', 'outdent', 'indent', '|',
+                'link', 'mediaEmbed', 'insertTable', 'blockQuote', 'codeBlock', 'horizontalLine', 'specialCharacters', '|',
+                'htmlEmbed', 'sourceEditing'
+            ],
+            shouldNotGroupWhenFull: true
+        };
+    }
+    if (!cfg.image) {
+        cfg.image = {
+            insert: {
+                integrations: ['url']
+            },
+            toolbar: [
+                'imageStyle:inline',
+                'imageStyle:block',
+                'imageStyle:side',
+                '|',
+                'toggleImageCaption',
+                'imageTextAlternative'
+            ]
+        };
+    }
+    if (!cfg.table) {
+        cfg.table = {
+            contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells']
+        };
+    }
+    if (!cfg.htmlSupport) {
+        cfg.htmlSupport = { allow: [{ name: /.*/, attributes: true, classes: true, styles: true }] };
+    }
+
+    function sanitizeMalformedNodes(html) {
+        if (typeof html !== 'string') return html;
+        return html
+            .replace(/<\?[\s\S]*?\?>/g, '')
+            .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+            .replace(/<!DOCTYPE[^>]*>/gi, '');
+    }
+
+    function initEditor(retried) {
+        EditorClass.create(el, cfg).then(function(editor) {
+            window.laveroCk5Instances['{$this->id}'] = editor;
+            if (editorHeight) {
+                var h = typeof editorHeight === 'number' ? editorHeight + 'px' : String(editorHeight);
+                var editable = editor.ui && editor.ui.view && editor.ui.view.editable && editor.ui.view.editable.element;
+                if (editable) {
+                    editable.style.minHeight = h;
+                }
+            }
+            editor.model.document.on('change:data', function() {
+                el.value = editor.getData();
+            });
+        }).catch(function(err) {
+            if (!retried && el.value) {
+                var cleaned = sanitizeMalformedNodes(el.value);
+                if (cleaned !== el.value) {
+                    el.value = cleaned;
+                    initEditor(true);
+                    return;
+                }
+            }
+            console.error('CKEditor 5 init error:', err);
+            el.style.display = '';
         });
-    }).catch(function(err) {
-        console.error('CKEditor 5 init error:', err);
-    });
+    }
+
+    initEditor(false);
 
     function openMediaModal() {
         var modalId = '{$this->id}_media_modal';
@@ -285,4 +344,3 @@ JS;
         return parent::render();
     }
 }
-
