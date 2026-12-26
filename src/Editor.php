@@ -127,7 +127,8 @@ class Editor extends Textarea
         // 5. Final config merges global config with field-level options (field options take precedence)
         $mergedConfig = array_merge($globalConfig, $this->options);
         $configJson = json_encode($mergedConfig, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-        $mediaUrl = admin_url('media') . '?select=true&close=true&fn=window.parent.' . $this->id . '_selectFile';
+        $safeJsId = preg_replace('/[^a-zA-Z0-9_]/', '_', (string) $this->id) ?: 'editor';
+        $mediaUrl = admin_url('media') . '?select=true&close=true&fn=window.parent.' . $safeJsId . '_selectFile';
         $locale = strtolower(str_replace('_', '-', app()->getLocale()));
         $langCode = explode('-', $locale)[0] ?: 'en';
 
@@ -323,7 +324,7 @@ class Editor extends Textarea
         });
     }
 
-    window.{$this->id}_selectFile = function(url, file_name) {
+    window.{$safeJsId}_selectFile = function(url, file_name) {
         var modalEl = document.getElementById('{$this->id}_media_modal');
         if (modalEl && window.bootstrap && bootstrap.Modal) {
             var inst = bootstrap.Modal.getInstance(modalEl);
