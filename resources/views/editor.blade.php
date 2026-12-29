@@ -14,7 +14,7 @@
                 position: fixed;
                 inset: 0;
                 z-index: 1060;
-                background: #ffffff;
+                background: var(--la-surface, #ffffff);
                 padding: 16px;
                 display: flex;
                 flex-direction: column;
@@ -44,35 +44,52 @@
                 min-height: calc(100vh - 140px);
             }
             .lavero-ckeditor-wrap .ck-content pre {
-                background: #0f172a !important;
-                color: #e2e8f0 !important;
-                border: 1px solid #1e293b !important;
-                border-radius: 8px !important;
+                background: var(--la-console-bg, #0f172a) !important;
+                color: var(--la-console-text, #e2e8f0) !important;
+                border: 1px solid var(--la-console-border, #1e293b) !important;
+                border-radius: var(--la-radius-md, 8px) !important;
                 padding: 14px 16px !important;
-                font-family: Consolas, Monaco, "Courier New", monospace !important;
+                font-family: var(--la-font-mono, Consolas, Monaco, "Courier New", monospace) !important;
                 font-size: 13px !important;
                 line-height: 1.55 !important;
                 overflow-x: auto;
             }
             .lavero-ckeditor-wrap .ck-content pre code {
                 background: transparent !important;
-                color: #e2e8f0 !important;
+                color: var(--la-console-text, #e2e8f0) !important;
                 padding: 0 !important;
                 border: 0 !important;
                 font-size: inherit !important;
             }
             .lavero-ckeditor-wrap .ck-content pre::after {
-                background: #1e293b !important;
-                color: #bef264 !important;
+                background: var(--la-console-border, #1e293b) !important;
+                color: var(--la-primary, #bef264) !important;
                 border-radius: 4px;
             }
             .lavero-ckeditor-wrap .ck-content code {
-                background: #f1f5f9;
-                color: #0f172a;
-                border: 1px solid #e2e8f0;
+                background: var(--la-code-bg, #f1f5f9);
+                color: var(--la-code-text, #0f172a);
+                border: 1px solid var(--la-border, #e2e8f0);
                 border-radius: 4px;
                 padding: 2px 5px;
                 font-size: 0.875em;
+            }
+            [data-bs-theme="dark"] .lavero-ckeditor-wrap {
+                --ck-color-base-background: var(--la-surface, #0f172a);
+                --ck-color-base-foreground: var(--la-surface-subtle, #1e293b);
+                --ck-color-base-border: var(--la-border-strong, #334155);
+                --ck-color-base-text: var(--la-text, #e2e8f0);
+                --ck-color-toolbar-background: var(--la-surface-subtle, #1e293b);
+                --ck-color-toolbar-border: var(--la-border, #334155);
+                --ck-color-button-default-hover-background: var(--la-surface-hover, #334155);
+                --ck-color-button-default-active-background: var(--la-surface-hover, #334155);
+                --ck-color-panel-background: var(--la-surface-elevated, #1e293b);
+                --ck-color-panel-border: var(--la-border-strong, #334155);
+                --ck-color-dropdown-panel-background: var(--la-surface-elevated, #1e293b);
+                --ck-color-dropdown-panel-border: var(--la-border-strong, #334155);
+                --ck-color-input-background: var(--la-surface, #0f172a);
+                --ck-color-input-border: var(--la-border-strong, #334155);
+                --ck-color-input-text: var(--la-text, #e2e8f0);
             }
         </style>
         <div id="{{ $id }}_wrap" class="lavero-ckeditor-wrap">
