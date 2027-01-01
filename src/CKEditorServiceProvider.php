@@ -16,6 +16,8 @@ class CKEditorServiceProvider extends ServiceProvider
     {
         $extension = $extension ?: new CKEditor();
 
+        $this->registerPublishing($extension);
+
         if (!CKEditor::boot()) {
             return;
         }
@@ -25,13 +27,6 @@ class CKEditorServiceProvider extends ServiceProvider
         }
 
         $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'lavero-admin-ckeditor');
-
-        if ($this->app->runningInConsole() && $assets = $extension->assets()) {
-            $this->publishes(
-                [$assets => public_path('vendor/lavero-admin-ckeditor')],
-                'lavero-admin-ckeditor'
-            );
-        }
 
         Route::group([
             'prefix' => config('admin.route.prefix', 'admin'),
@@ -85,5 +80,36 @@ class CKEditorServiceProvider extends ServiceProvider
 
             Form::extend('ckeditor', Editor::class);
         });
+    }
+
+    /**
+     * Register publishable resources for safe customization.
+     *
+     * @param CKEditor $extension Extension instance.
+     *
+     * @return void
+     */
+    protected function registerPublishing(CKEditor $extension): void
+    {
+        $langPath = function_exists('lang_path')
+            ? lang_path('vendor/lavero-admin-ckeditor')
+            : resource_path('lang/vendor/lavero-admin-ckeditor');
+
+        if ($views = $extension->views()) {
+            $this->publishes([
+                $views => resource_path('views/vendor/lavero-admin-ckeditor'),
+            ], 'lavero-admin-ckeditor-views');
+        }
+
+        $this->publishes([
+            __DIR__.'/../resources/lang' => $langPath,
+        ], 'lavero-admin-ckeditor-lang');
+
+        if ($assets = $extension->assets()) {
+            $this->publishes(
+                [$assets => public_path('vendor/lavero-admin-ckeditor')],
+                ['lavero-admin-ckeditor-assets', 'lavero-admin-ckeditor']
+            );
+        }
     }
 }

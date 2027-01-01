@@ -78,6 +78,17 @@ $form->ckeditor('content')->options(['height' => 400, 'language' => 'en']);
 $form->ckeditor('content')->disableMediaBrowse();
 ```
 
+## Publishing
+
+Publish extension resources safely for customization:
+
+```bash
+php artisan admin:publish ckeditor
+php artisan vendor:publish --tag=lavero-admin-ckeditor-views
+php artisan vendor:publish --tag=lavero-admin-ckeditor-lang
+php artisan vendor:publish --tag=lavero-admin-ckeditor-assets
+```
+
 ## License
 
 Licensed under [The MIT License (MIT)](LICENSE). CKEditor 5 is bundled under GPL-2.0-or-later (`licenseKey: 'GPL'`).
